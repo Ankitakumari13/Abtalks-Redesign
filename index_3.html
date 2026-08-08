@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABTalks — Redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e1a;
+    --bg-2:#0d1220;
+    --surface:rgba(255,255,255,0.045);
+    --surface-strong:rgba(255,255,255,0.07);
+    --border:rgba(255,255,255,0.09);
+    --text:#f1f5f9;
+    --text-dim:#8b95a8;
+    --text-faint:#5c6478;
+    --teal:#2dd4bf;
+    --teal-glow:rgba(45,212,191,0.35);
+    --coral:#fb7185;
+    --amber:#fbbf24;
+    --grad: linear-gradient(135deg,#2dd4bf 0%, #38bdf8 45%, #fb7185 100%);
+    --radius:18px;
+    --radius-sm:12px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(45,212,191,0.10), transparent 45%),
+      radial-gradient(circle at 90% 20%, rgba(251,113,133,0.08), transparent 40%),
+      var(--bg);
+  }
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+  ::selection{background:var(--teal-glow);}
+
+  .display{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  .app{max-width:480px; margin:0 auto; min-height:100vh; position:relative; padding-bottom:0;}
+
+  /* ---------- Top brand bar ---------- */
+  .brandbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 20px 0 20px;
+  }
+  .brand{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:19px; letter-spacing:0.5px;}
+  .brand span{color:var(--teal);}
+
+  /* ---------- Landing ---------- */
+  .hero{padding:36px 22px 28px;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.06em;
+    color:var(--teal); background:rgba(45,212,191,0.09); border:1px solid rgba(45,212,191,0.25);
+    padding:6px 12px; border-radius:100px; margin-bottom:22px;
+  }
+  .eyebrow .dot{width:6px; height:6px; border-radius:50%; background:var(--teal); box-shadow:0 0 8px var(--teal);}
+  h1.hero-title{
+    font-family:'Space Grotesk',sans-serif; font-weight:700;
+    font-size:36px; line-height:1.12; letter-spacing:-0.02em;
+    margin-bottom:16px;
+  }
+  h1.hero-title .grad-text{
+    background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero-sub{color:var(--text-dim); font-size:15.5px; line-height:1.6; margin-bottom:26px;}
+  .cta-row{display:flex; flex-direction:column; gap:10px; margin-bottom:34px;}
+  .btn-primary{
+    background:var(--grad); color:#0a0e1a; font-weight:700; font-size:15px;
+    padding:15px 22px; border-radius:100px; text-align:center;
+    box-shadow:0 8px 24px -8px rgba(45,212,191,0.5);
+    transition:transform .15s ease;
+  }
+  .btn-primary:active{transform:scale(0.98);}
+  .btn-secondary{
+    background:var(--surface); border:1px solid var(--border); color:var(--text);
+    font-weight:600; font-size:14.5px; padding:14px 22px; border-radius:100px; text-align:center;
+  }
+
+  .proof-strip{
+    display:flex; gap:10px; margin-bottom:34px;
+  }
+  .proof-pill{
+    flex:1; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:14px 10px; text-align:center;
+  }
+  .proof-pill .num{font-family:'Space Grotesk'; font-weight:700; font-size:20px; color:var(--teal);}
+  .proof-pill .lbl{font-size:10.5px; color:var(--text-faint); margin-top:3px; letter-spacing:0.02em;}
+
+  .section-label{
+    font-family:'JetBrains Mono'; font-size:11px; letter-spacing:0.1em; color:var(--text-faint);
+    text-transform:uppercase; margin:0 22px 14px;
+  }
+
+  .steps{padding:0 22px; display:flex; flex-direction:column; gap:12px; margin-bottom:8px;}
+  .step-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:18px; display:flex; gap:14px; align-items:flex-start;
+  }
+  .step-num{
+    font-family:'Space Grotesk'; font-weight:700; font-size:14px;
+    width:30px; height:30px; min-width:30px; border-radius:9px;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(45,212,191,0.12); color:var(--teal); border:1px solid rgba(45,212,191,0.3);
+  }
+  .step-body h3{font-size:15px; font-weight:600; margin-bottom:4px;}
+  .step-body p{font-size:13.5px; color:var(--text-dim); line-height:1.5;}
+
+  .quote-card{
+    margin:34px 22px; padding:22px; border-radius:var(--radius);
+    background:var(--surface); border:1px solid var(--border); position:relative; overflow:hidden;
+  }
+  .quote-card::before{
+    content:'"'; font-family:'Space Grotesk'; font-size:70px; color:rgba(45,212,191,0.15);
+    position:absolute; top:-10px; left:12px; line-height:1;
+  }
+  .quote-text{font-size:14.5px; line-height:1.65; color:var(--text); position:relative; z-index:1; margin-bottom:14px;}
+  .quote-who{font-size:12.5px; color:var(--text-faint); display:flex; align-items:center; gap:8px;}
+  .avatar-dot{width:26px; height:26px; border-radius:50%; background:var(--grad);}
+
+  .final-cta{padding:8px 22px 44px;}
+  .final-cta-card{
+    background:linear-gradient(160deg, rgba(45,212,191,0.12), rgba(251,113,133,0.08));
+    border:1px solid rgba(45,212,191,0.25); border-radius:var(--radius);
+    padding:26px 22px; text-align:center;
+  }
+  .final-cta-card h2{font-family:'Space Grotesk'; font-size:22px; margin-bottom:8px; font-weight:700;}
+  .final-cta-card p{font-size:13.5px; color:var(--text-dim); margin-bottom:18px;}
+
+  /* ---------- Shared app screens (dashboard / day) ---------- */
+  .screen{padding:20px 20px 100px;}
+  .screen-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:22px;}
+  .greet-sub{font-size:12.5px; color:var(--text-faint); margin-top:2px;}
+  .greet-name{font-family:'Space Grotesk'; font-weight:700; font-size:21px;}
+  .avatar{
+    width:40px; height:40px; border-radius:50%; background:var(--grad);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk'; font-weight:700; font-size:14px; color:#0a0e1a;
+  }
+
+  /* streak hero */
+  .streak-card{
+    border-radius:var(--radius); padding:22px; margin-bottom:16px; position:relative; overflow:hidden;
+    background:linear-gradient(160deg, rgba(45,212,191,0.14), rgba(56,189,248,0.06));
+    border:1px solid rgba(45,212,191,0.25);
+  }
+  .streak-card.state-warn{
+    background:linear-gradient(160deg, rgba(251,113,133,0.14), rgba(251,191,36,0.06));
+    border:1px solid rgba(251,113,133,0.3);
+  }
+  .streak-card.state-empty{
+    background:var(--surface); border:1px solid var(--border);
+  }
+  .streak-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;}
+  .streak-label{font-family:'JetBrains Mono'; font-size:11px; letter-spacing:0.08em; color:var(--text-dim); text-transform:uppercase;}
+  .streak-num{font-family:'Space Grotesk'; font-weight:700; font-size:52px; line-height:1; margin:6px 0 2px; display:flex; align-items:baseline; gap:8px;}
+  .streak-num .unit{font-size:14px; font-weight:500; color:var(--text-dim); font-family:'Inter';}
+  .streak-note{font-size:13px; color:var(--text-dim); margin-top:6px; line-height:1.5;}
+  .streak-note b{color:var(--coral);}
+  .recover-btn{
+    margin-top:14px; display:inline-block; font-size:13px; font-weight:600;
+    background:rgba(251,113,133,0.15); color:var(--coral); border:1px solid rgba(251,113,133,0.35);
+    padding:9px 16px; border-radius:100px;
+  }
+
+  .today-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:18px; margin-bottom:16px;
+  }
+  .today-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .today-eyebrow{font-family:'JetBrains Mono'; font-size:10.5px; color:var(--teal); letter-spacing:0.08em;}
+  .day-chip{font-family:'JetBrains Mono'; font-size:11px; color:var(--text-dim); background:rgba(255,255,255,0.06); padding:4px 9px; border-radius:100px;}
+  .today-title{font-family:'Space Grotesk'; font-weight:600; font-size:16.5px; margin-bottom:6px;}
+  .today-desc{font-size:13.5px; color:var(--text-dim); line-height:1.55; margin-bottom:14px;}
+  .today-btn{
+    display:block; text-align:center; background:var(--grad); color:#0a0e1a; font-weight:700;
+    font-size:13.5px; padding:12px; border-radius:100px;
+  }
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;}
+  .stat-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:16px;}
+  .stat-card .lbl{font-size:11px; color:var(--text-faint); margin-bottom:8px; letter-spacing:0.02em;}
+  .stat-card .val{font-family:'Space Grotesk'; font-weight:700; font-size:24px;}
+  .progress-track{height:6px; border-radius:100px; background:rgba(255,255,255,0.08); margin-top:10px; overflow:hidden;}
+  .progress-fill{height:100%; border-radius:100px; background:var(--grad);}
+
+  .standing-row{
+    display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-sm); padding:14px 16px; margin-bottom:22px;
+  }
+  .standing-badge{
+    width:38px; height:38px; border-radius:10px; background:rgba(251,191,36,0.15); border:1px solid rgba(251,191,36,0.35);
+    display:flex; align-items:center; justify-content:center; font-size:18px;
+  }
+  .standing-text .t1{font-size:13px; font-weight:600;}
+  .standing-text .t2{font-size:11.5px; color:var(--text-faint);}
+
+  /* Recruiter pitch card — signature element */
+  .pitch-card{
+    position:relative; border-radius:var(--radius); padding:2px; margin-bottom:20px;
+    background:var(--grad);
+  }
+  .pitch-inner{
+    background:var(--bg-2); border-radius:16px; padding:20px;
+  }
+  .pitch-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .pitch-eyebrow{font-family:'JetBrains Mono'; font-size:10.5px; letter-spacing:0.08em; color:var(--teal); text-transform:uppercase;}
+  .pitch-sub{font-size:11px; color:var(--text-faint); margin-top:2px;}
+  .pitch-line{
+    font-family:'JetBrains Mono'; font-size:13.5px; line-height:1.75; color:var(--text);
+    background:rgba(255,255,255,0.035); border:1px dashed rgba(255,255,255,0.15);
+    border-radius:10px; padding:14px; margin-bottom:12px;
+  }
+  .pitch-line .k{color:var(--teal);}
+  .copy-btn{
+    width:100%; background:rgba(255,255,255,0.07); border:1px solid var(--border);
+    padding:11px; border-radius:100px; font-size:12.5px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:6px;
+    transition:background .15s ease;
+  }
+  .copy-btn.copied{background:rgba(45,212,191,0.18); color:var(--teal); border-color:rgba(45,212,191,0.4);}
+
+  /* state switcher (for judges to preview edge cases) */
+  .state-switcher{
+    display:flex; gap:6px; background:var(--surface); border:1px solid var(--border);
+    border-radius:100px; padding:4px; margin-bottom:22px; overflow-x:auto;
+  }
+  .state-switcher button{
+    flex:1; white-space:nowrap; font-size:11px; font-weight:600; padding:8px 10px; border-radius:100px; color:var(--text-faint);
+  }
+  .state-switcher button.active{background:var(--grad); color:#0a0e1a;}
+
+  /* empty state */
+  .empty-block{
+    text-align:center; padding:40px 20px; background:var(--surface); border:1px dashed var(--border);
+    border-radius:var(--radius); margin-bottom:16px;
+  }
+  .empty-icon{font-size:30px; margin-bottom:10px;}
+  .empty-block h3{font-family:'Space Grotesk'; font-size:16px; margin-bottom:6px;}
+  .empty-block p{font-size:13px; color:var(--text-dim); margin-bottom:16px; line-height:1.5;}
+
+  /* ---------- Day detail screen ---------- */
+  .day-hero{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:20px; margin-bottom:18px;
+  }
+  .day-hero-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .day-num{font-family:'Space Grotesk'; font-weight:700; font-size:13px; color:var(--teal);}
+  .track-chip{font-size:10.5px; font-family:'JetBrains Mono'; background:rgba(251,191,36,0.12); color:var(--amber); padding:4px 10px; border-radius:100px; border:1px solid rgba(251,191,36,0.3);}
+  .day-title{font-family:'Space Grotesk'; font-weight:700; font-size:21px; line-height:1.25; margin-bottom:8px;}
+  .day-brief{font-size:13.5px; color:var(--text-dim); line-height:1.6;}
+
+  .checklist{list-style:none; margin-bottom:18px;}
+  .checklist li{
+    display:flex; gap:12px; align-items:flex-start; padding:13px 0; border-bottom:1px solid var(--border);
+    font-size:13.5px; color:var(--text);
+  }
+  .checklist li:last-child{border-bottom:none;}
+  .check-icon{
+    width:20px; height:20px; min-width:20px; border-radius:6px; border:1.5px solid rgba(45,212,191,0.4);
+    display:flex; align-items:center; justify-content:center; margin-top:1px; color:var(--teal); font-size:12px;
+  }
+
+  .form-block label{display:block; font-size:12.5px; font-weight:600; margin-bottom:7px; color:var(--text-dim);}
+  .form-block input{
+    width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text);
+    padding:13px 14px; border-radius:var(--radius-sm); font-size:13.5px; margin-bottom:16px; outline:none;
+  }
+  .form-block input::placeholder{color:var(--text-faint);}
+  .form-block input:focus{border-color:var(--teal);}
+  .submit-btn{
+    width:100%; background:var(--grad); color:#0a0e1a; font-weight:700; font-size:14.5px;
+    padding:15px; border-radius:100px; text-align:center; margin-top:4px;
+  }
+  .submit-btn:focus-visible, .today-btn:focus-visible, .btn-primary:focus-visible, .copy-btn:focus-visible{
+    outline:2px solid var(--teal); outline-offset:2px;
+  }
+
+  /* ---------- Bottom nav ---------- */
+  .bottom-nav{
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:480px; display:flex;
+    background:rgba(13,18,32,0.92); backdrop-filter:blur(14px);
+    border-top:1px solid var(--border); padding:10px 20px calc(10px + env(safe-area-inset-bottom));
+    z-index:50;
+  }
+  .nav-item{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+    font-size:10.5px; color:var(--text-faint); padding:4px;
+  }
+  .nav-item.active{color:var(--teal);}
+  .nav-icon{font-size:17px;}
+
+  /* ---------- Motion & polish additions ---------- */
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .reveal{opacity:0; animation:fadeUp .6s ease forwards;}
+  .reveal.d1{animation-delay:.05s;}
+  .reveal.d2{animation-delay:.15s;}
+  .reveal.d3{animation-delay:.25s;}
+  .reveal.d4{animation-delay:.35s;}
+  .reveal.d5{animation-delay:.45s;}
+
+  @keyframes pulseGlow{
+    0%,100%{ text-shadow: 0 0 0 rgba(45,212,191,0); }
+    50%{ text-shadow: 0 0 22px rgba(45,212,191,0.45); }
+  }
+  .streak-num.pulse{animation:pulseGlow 2.6s ease-in-out infinite;}
+
+  .heatmap-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:16px 16px 14px; margin-bottom:16px;
+  }
+  .heatmap-title{font-size:11px; letter-spacing:0.06em; color:var(--text-faint); text-transform:uppercase; font-family:'JetBrains Mono'; margin-bottom:12px;}
+  .heatmap-grid{display:grid; grid-template-columns:repeat(10, 1fr); gap:5px;}
+  .heat-cell{aspect-ratio:1; border-radius:4px; background:rgba(255,255,255,0.05);}
+  .heat-cell.done{background:var(--teal); box-shadow:0 0 6px rgba(45,212,191,0.5);}
+  .heat-cell.missed{background:rgba(251,113,133,0.4);}
+  .heat-cell.today{border:1.5px solid var(--amber);}
+  .heatmap-legend{display:flex; align-items:center; gap:14px; margin-top:12px; font-size:10.5px; color:var(--text-faint); flex-wrap:wrap;}
+  .legend-dot{width:8px; height:8px; border-radius:2px; display:inline-block; margin-right:5px; vertical-align:middle;}
+
+  .timer-chip{
+    display:inline-flex; align-items:center; gap:6px; font-family:'JetBrains Mono'; font-size:11px;
+    color:var(--amber); background:rgba(251,191,36,0.1); border:1px solid rgba(251,191,36,0.3);
+    padding:5px 10px; border-radius:100px; margin-top:10px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+    .reveal{opacity:1 !important;}
+    .streak-num{text-shadow:none !important;}
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+/* ---------------- Mock data ---------------- */
+const STUDENT_STATES = {
+  active: {
+    name:"Aditi Sharma", initials:"AS", track:"Data Science",
+    currentStreak:23, longestStreak:31, totalDays:60, completedDays:23,
+    topSkill:"Python", consistency:94, standing:"Top 12% this cohort",
+    hasSubmittedToday:false
+  },
+  missed: {
+    name:"Aditi Sharma", initials:"AS", track:"Data Science",
+    currentStreak:0, longestStreak:14, totalDays:60, completedDays:14,
+    topSkill:"pandas", consistency:71, standing:"Mid-tier this cohort",
+    hasSubmittedToday:false, missedYesterday:true
+  },
+  empty: {
+    name:"Rohan Gupta", initials:"RG", track:null,
+    currentStreak:0, longestStreak:0, totalDays:60, completedDays:0,
+    topSkill:null, consistency:0, standing:null, isNew:true
+  }
+};
+
+const DAY_DATA = {
+  number:12,
+  track:"Data Science",
+  title:"Build a Data Cleaning Pipeline",
+  brief:"Today you'll clean a messy retail sales dataset using pandas — handling missing values, duplicate rows, and outliers so it's ready for analysis.",
+  checklist:[
+    "Read today's task and dataset notes carefully",
+    "Understand what a clean, analysis-ready dataset should look like",
+    "Build the pipeline and test it against the sample data",
+    "Push your code with a clear commit message",
+    "Post your learnings on LinkedIn"
+  ]
+};
+
+let currentState = "active";
+
+/* ---------------- Router ---------------- */
+function getRoute(){
+  const h = window.location.hash.replace('#','') || '/';
+  return h;
+}
+
+function render(){
+  const route = getRoute();
+  const root = document.getElementById('root');
+  if(route !== '/dashboard' && countdownInterval){
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+  }
+  if(route === '/dashboard'){
+    root.innerHTML = renderDashboard();
+    bindDashboardEvents();
+  } else if(route.startsWith('/day/')){
+    root.innerHTML = renderDay();
+    bindNavHighlight('/day/12');
+  } else {
+    root.innerHTML = renderLanding();
+  }
+  window.scrollTo(0,0);
+}
+
+window.addEventListener('hashchange', render);
+window.addEventListener('DOMContentLoaded', () => {
+  if(!window.location.hash) window.location.hash = '#/';
+  render();
+});
+
+/* ---------------- Landing ---------------- */
+function renderLanding(){
+  return `
+  <div class="app">
+    <div class="brandbar">
+      <div class="brand">AB<span>TALKS</span></div>
+    </div>
+    <div class="hero">
+      <div class="eyebrow reveal d1"><span class="dot"></span>60-DAY CHALLENGE · LIVE COHORT</div>
+      <h1 class="hero-title reveal d2">Build daily.<br><span class="grad-text">Get seen by recruiters.</span></h1>
+      <p class="hero-sub reveal d3">Pick a track, ship something every single day, and prove it with a commit and a post. Real streaks. Real proof of work. Built for your phone, at 11pm, after college.</p>
+      <div class="cta-row reveal d4">
+        <a href="#/dashboard" class="btn-primary">Start your streak →</a>
+        <a href="#/day/12" class="btn-secondary">See a sample challenge day</a>
+      </div>
+      <div class="proof-strip reveal d5">
+        <div class="proof-pill"><div class="num">60</div><div class="lbl">DAYS</div></div>
+        <div class="proof-pill"><div class="num">2</div><div class="lbl">PROOFS/DAY</div></div>
+        <div class="proof-pill"><div class="num">100%</div><div class="lbl">MOBILE</div></div>
+      </div>
+    </div>
+
+    <div class="section-label">How it works</div>
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-body"><h3>Pick your track</h3><p>Data Science, AI, Web, or whatever you're leveling up in.</p></div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-body"><h3>Build every day</h3><p>One focused task a day. No fluff — just something real to ship.</p></div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-body"><h3>Prove your work</h3><p>A GitHub commit and a LinkedIn post keep your streak — and your visibility — alive.</p></div>
+      </div>
+    </div>
+
+    <div class="quote-card">
+      <p class="quote-text">Missed one Sunday and thought my streak was dead. Turns out proof of consistency matters more than a perfect record — recruiters actually messaged me because of my Day 40 post.</p>
+      <div class="quote-who"><div class="avatar-dot"></div>Third-year CS student, Noida</div>
+    </div>
+
+    <div class="final-cta">
+      <div class="final-cta-card">
+        <h2 class="display">Your streak starts today</h2>
+        <p>No signup friction. Jump straight into Day 1.</p>
+        <a href="#/dashboard" class="btn-primary">Go to my dashboard</a>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- Dashboard ---------------- */
+function renderDashboard(){
+  const s = STUDENT_STATES[currentState];
+  const pct = Math.round((s.completedDays / s.totalDays) * 100);
+
+  let streakBlock = '';
+  if(currentState === 'empty'){
+    streakBlock = `
+      <div class="streak-card state-empty">
+        <div class="streak-label">YOUR STREAK</div>
+        <div class="streak-num">0<span class="unit">days</span></div>
+        <div class="streak-note">You haven't started yet — your streak begins the moment you submit Day 1.</div>
+      </div>`;
+  } else if(currentState === 'missed'){
+    streakBlock = `
+      <div class="streak-card state-warn">
+        <div class="streak-top"><div class="streak-label">YOUR STREAK</div></div>
+        <div class="streak-num">0<span class="unit">days</span></div>
+        <div class="streak-note">You missed yesterday — your streak reset, but your <b>${s.completedDays} days of work</b> are still counted toward completion.</div>
+        <button class="recover-btn" id="recoverBtn">Use a streak recovery (1 left this month) →</button>
+      </div>`;
+  } else {
+    streakBlock = `
+      <div class="streak-card">
+        <div class="streak-top"><div class="streak-label">YOUR STREAK</div></div>
+        <div class="streak-num pulse">${s.currentStreak}<span class="unit">days running</span></div>
+        <div class="streak-note">Longest streak: ${s.longestStreak} days · Keep it alive by submitting today's proof.</div>
+      </div>`;
+  }
+
+  const heatmap = (currentState === 'empty') ? '' : renderHeatmap(s);
+
+  let todayBlock = '';
+  if(currentState === 'empty'){
+    todayBlock = `
+      <div class="empty-block">
+        <div class="empty-icon">🌱</div>
+        <h3 class="display">No track selected yet</h3>
+        <p>Choose a track to unlock your Day 1 challenge and start building today.</p>
+        <a href="#" class="btn-primary" style="display:inline-block;">Choose your track</a>
+      </div>`;
+  } else {
+    todayBlock = `
+      <div class="today-card">
+        <div class="today-top">
+          <div class="today-eyebrow">TODAY'S TASK</div>
+          <div class="day-chip">DAY ${s.completedDays + 1}</div>
+        </div>
+        <div class="today-title">${DAY_DATA.title}</div>
+        <div class="today-desc">${DAY_DATA.brief}</div>
+        <a href="#/day/12" class="today-btn">Open today's challenge →</a>
+        <div class="timer-chip" id="countdownChip">⏱ Resets in --h --m</div>
+      </div>`;
+  }
+
+  const pitchCard = (currentState === 'empty') ? '' : `
+    <div class="pitch-card">
+      <div class="pitch-inner">
+        <div class="pitch-head">
+          <div>
+            <div class="pitch-eyebrow">Recruiter Pitch Card</div>
+            <div class="pitch-sub">Auto-generated from your progress · paste anywhere</div>
+          </div>
+        </div>
+        <div class="pitch-line">
+          <span class="k">${s.completedDays}/${s.totalDays} days</span> · ${s.track} track ·
+          top skill <span class="k">${s.topSkill}</span> · <span class="k">${s.consistency}%</span> consistency
+        </div>
+        <button class="copy-btn" id="copyPitchBtn">📋 Copy for LinkedIn bio / resume</button>
+      </div>
+    </div>`;
+
+  const standingRow = (currentState === 'empty') ? '' : `
+    <div class="standing-row">
+      <div class="standing-badge">🏅</div>
+      <div class="standing-text">
+        <div class="t1">${s.standing}</div>
+        <div class="t2">Based on completion rate & consistency</div>
+      </div>
+    </div>`;
+
+  return `
+  <div class="app">
+    <div class="screen">
+      <div class="screen-top">
+        <div>
+          <div class="greet-sub">Welcome back</div>
+          <div class="greet-name">${s.name.split(' ')[0]}</div>
+        </div>
+        <div class="avatar">${s.initials}</div>
+      </div>
+
+      <div class="state-switcher">
+        <button data-state="active" class="${currentState==='active'?'active':''}">Active</button>
+        <button data-state="missed" class="${currentState==='missed'?'active':''}">Missed day</button>
+        <button data-state="empty" class="${currentState==='empty'?'active':''}">Empty profile</button>
+      </div>
+
+      ${streakBlock}
+      ${heatmap}
+      ${todayBlock}
+
+      ${currentState !== 'empty' ? `
+      <div class="grid2">
+        <div class="stat-card">
+          <div class="lbl">OVERALL COMPLETION</div>
+          <div class="val">${pct}%</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">DAYS DONE</div>
+          <div class="val">${s.completedDays}<span style="font-size:14px;color:var(--text-faint);">/${s.totalDays}</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>` : ''}
+
+      ${standingRow}
+      ${pitchCard}
+    </div>
+    ${bottomNav('/dashboard')}
+  </div>`;
+}
+
+function renderHeatmap(s){
+  const totalCells = 30;
+  const cells = [];
+  for(let i = 0; i < totalCells; i++){
+    const dayIndex = totalCells - i; // days ago, counting backward
+    let cls = '';
+    if(dayIndex === 1 && currentState === 'missed'){
+      cls = 'missed';
+    } else if(dayIndex <= s.completedDays % totalCells + (Math.floor(s.completedDays/totalCells) * totalCells) && dayIndex <= s.completedDays){
+      cls = 'done';
+    }
+    if(i === totalCells - 1) cls += ' today';
+    cells.push(`<div class="heat-cell ${cls}"></div>`);
+  }
+  return `
+    <div class="heatmap-card">
+      <div class="heatmap-title">Last 30 days</div>
+      <div class="heatmap-grid">${cells.join('')}</div>
+      <div class="heatmap-legend">
+        <span><span class="legend-dot" style="background:var(--teal);"></span>Submitted</span>
+        <span><span class="legend-dot" style="background:rgba(251,113,133,0.4);"></span>Missed</span>
+        <span><span class="legend-dot" style="background:rgba(255,255,255,0.05); border:1.5px solid var(--amber);"></span>Today</span>
+      </div>
+    </div>`;
+}
+
+let countdownInterval = null;
+
+function startCountdown(){
+  clearInterval(countdownInterval);
+  const chip = document.getElementById('countdownChip');
+  if(!chip) return;
+  function tick(){
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24,0,0,0);
+    const diff = midnight - now;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const el = document.getElementById('countdownChip');
+    if(el) el.textContent = `⏱ Resets in ${h}h ${m}m`;
+  }
+  tick();
+  countdownInterval = setInterval(tick, 30000);
+}
+
+function bindDashboardEvents(){
+  startCountdown();
+  document.querySelectorAll('.state-switcher button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentState = btn.dataset.state;
+      render();
+    });
+  });
+  const copyBtn = document.getElementById('copyPitchBtn');
+  if(copyBtn){
+    copyBtn.addEventListener('click', () => {
+      const s = STUDENT_STATES[currentState];
+      const text = `${s.completedDays}/${s.totalDays} days · ${s.track} track · top skill ${s.topSkill} · ${s.consistency}% consistency — via ABTalks 60-Day Challenge`;
+      navigator.clipboard?.writeText(text).catch(()=>{});
+      copyBtn.classList.add('copied');
+      copyBtn.textContent = '✓ Copied to clipboard';
+      setTimeout(() => { copyBtn.classList.remove('copied'); copyBtn.textContent = '📋 Copy for LinkedIn bio / resume'; }, 1800);
+    });
+  }
+  const recoverBtn = document.getElementById('recoverBtn');
+  if(recoverBtn){
+    recoverBtn.addEventListener('click', () => {
+      currentState = 'active';
+      render();
+    });
+  }
+}
+
+/* ---------------- Day detail ---------------- */
+function renderDay(){
+  const items = DAY_DATA.checklist.map(c => `
+    <li><div class="check-icon">✓</div>${c}</li>
+  `).join('');
+
+  return `
+  <div class="app">
+    <div class="screen">
+      <div class="screen-top">
+        <div>
+          <div class="greet-sub">Challenge day</div>
+          <div class="greet-name">Day ${DAY_DATA.number}</div>
+        </div>
+        <div class="avatar">AS</div>
+      </div>
+
+      <div class="day-hero">
+        <div class="day-hero-top">
+          <div class="day-num">DAY ${DAY_DATA.number} / 60</div>
+          <div class="track-chip">${DAY_DATA.track}</div>
+        </div>
+        <div class="day-title">${DAY_DATA.title}</div>
+        <div class="day-brief">${DAY_DATA.brief}</div>
+      </div>
+
+      <div class="section-label" style="margin:0 0 12px;">What you'll do</div>
+      <ul class="checklist">${items}</ul>
+
+      <div class="section-label" style="margin:0 0 12px;">Submit proof of work</div>
+      <div class="form-block">
+        <label>GitHub repository / commit link</label>
+        <input type="text" placeholder="https://github.com/your-username/day-12">
+        <label>LinkedIn post link</label>
+        <input type="text" placeholder="https://linkedin.com/posts/your-post">
+        <button class="submit-btn" id="submitProofBtn">Submit today's proof →</button>
+      </div>
+    </div>
+    ${bottomNav('/day/12')}
+  </div>`;
+}
+
+function bindNavHighlight(){
+  const btn = document.getElementById('submitProofBtn');
+  if(btn){
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      btn.textContent = '✓ Proof submitted — streak updated';
+      btn.style.opacity = '0.85';
+    });
+  }
+}
+
+/* ---------------- Bottom nav (shared) ---------------- */
+function bottomNav(active){
+  const items = [
+    {href:'#/dashboard', icon:'⌂', label:'Dashboard'},
+    {href:'#/day/12', icon:'▣', label:'Today'},
+  ];
+  return `
+  <div class="bottom-nav">
+    ${items.map(i => `
+      <a href="${i.href}" class="nav-item ${active===i.href.slice(1)?'active':''}">
+        <div class="nav-icon">${i.icon}</div>${i.label}
+      </a>`).join('')}
+  </div>`;
+}
+</script>
+</body>
+</html>
