@@ -380,10 +380,29 @@ const DAY_DATA = {
 let currentState = "active";
 
 /* ---------------- Router ---------------- */
-function getRoute(){
-  const h = window.location.hash.replace('#','') || '/';
-  return h;
+function isFileMode(){
+  return window.location.protocol === 'file:';
 }
+
+function getRoute(){
+  if(isFileMode()){
+    return window.location.hash.replace('#','') || '/';
+  }
+  let p = window.location.pathname;
+  if(p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
+  return p || '/';
+}
+
+function navigate(path, evt){
+  if(evt) evt.preventDefault();
+  if(isFileMode()){
+    window.location.hash = path;
+  } else {
+    window.history.pushState({}, '', path);
+    render();
+  }
+}
+window.navigate = navigate;
 
 function render(){
   const route = getRoute();
@@ -405,8 +424,9 @@ function render(){
 }
 
 window.addEventListener('hashchange', render);
+window.addEventListener('popstate', render);
 window.addEventListener('DOMContentLoaded', () => {
-  if(!window.location.hash) window.location.hash = '#/';
+  if(isFileMode() && !window.location.hash) window.location.hash = '#/';
   render();
 });
 
@@ -422,8 +442,8 @@ function renderLanding(){
       <h1 class="hero-title reveal d2">Build daily.<br><span class="grad-text">Get seen by recruiters.</span></h1>
       <p class="hero-sub reveal d3">Pick a track, ship something every single day, and prove it with a commit and a post. Real streaks. Real proof of work. Built for your phone, at 11pm, after college.</p>
       <div class="cta-row reveal d4">
-        <a href="#/dashboard" class="btn-primary">Start your streak →</a>
-        <a href="#/day/12" class="btn-secondary">See a sample challenge day</a>
+        <a href="/dashboard" onclick="navigate('/dashboard', event)" class="btn-primary">Start your streak →</a>
+        <a href="/day/12" onclick="navigate('/day/12', event)" class="btn-secondary">See a sample challenge day</a>
       </div>
       <div class="proof-strip reveal d5">
         <div class="proof-pill"><div class="num">60</div><div class="lbl">DAYS</div></div>
@@ -457,7 +477,7 @@ function renderLanding(){
       <div class="final-cta-card">
         <h2 class="display">Your streak starts today</h2>
         <p>No signup friction. Jump straight into Day 1.</p>
-        <a href="#/dashboard" class="btn-primary">Go to my dashboard</a>
+        <a href="/dashboard" onclick="navigate('/dashboard', event)" class="btn-primary">Go to my dashboard</a>
       </div>
     </div>
   </div>`;
@@ -513,7 +533,7 @@ function renderDashboard(){
         </div>
         <div class="today-title">${DAY_DATA.title}</div>
         <div class="today-desc">${DAY_DATA.brief}</div>
-        <a href="#/day/12" class="today-btn">Open today's challenge →</a>
+        <a href="/day/12" onclick="navigate('/day/12', event)" class="today-btn">Open today's challenge →</a>
         <div class="timer-chip" id="countdownChip">⏱ Resets in --h --m</div>
       </div>`;
   }
@@ -716,13 +736,13 @@ function bindNavHighlight(){
 /* ---------------- Bottom nav (shared) ---------------- */
 function bottomNav(active){
   const items = [
-    {href:'#/dashboard', icon:'⌂', label:'Dashboard'},
-    {href:'#/day/12', icon:'▣', label:'Today'},
+    {href:'/dashboard', icon:'⌂', label:'Dashboard'},
+    {href:'/day/12', icon:'▣', label:'Today'},
   ];
   return `
   <div class="bottom-nav">
     ${items.map(i => `
-      <a href="${i.href}" class="nav-item ${active===i.href.slice(1)?'active':''}">
+      <a href="${i.href}" onclick="navigate('${i.href}', event)" class="nav-item ${active===i.href?'active':''}">
         <div class="nav-icon">${i.icon}</div>${i.label}
       </a>`).join('')}
   </div>`;
